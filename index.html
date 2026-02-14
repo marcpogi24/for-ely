@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Ely ❤️</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: linear-gradient(to bottom, #0f0c29, #302b63, #24243e);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            font-family: 'Georgia', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0; left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        #envelope-container {
+            position: relative;
+            z-index: 100;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.8s ease;
+        }
+
+        .envelope {
+            width: 160px; height: 110px;
+            background: #b91d1d;
+            position: relative;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+            margin: 0 auto;
+        }
+
+        .envelope::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0;
+            border-left: 80px solid transparent;
+            border-right: 80px solid transparent;
+            border-top: 65px solid #f87171;
+        }
+
+        .heart-btn {
+            position: absolute;
+            top: 25px; left: 50%;
+            transform: translateX(-50%);
+            font-size: 35px;
+            z-index: 5;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.2); filter: drop-shadow(0 0 10px #ff1493); }
+        }
+
+        /* FADE ANIMATION */
+        .fade-out {
+            animation: envelopeFade 1.5s forwards ease;
+        }
+
+        @keyframes envelopeFade {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1.2);
+            }
+        }
+
+        #content {
+            display: none;
+            opacity: 0;
+            z-index: 10;
+            width: 90%;
+            max-width: 1000px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            transition: opacity 1.5s ease;
+        }
+
+        .slideshow {
+            width: 280px; height: 380px;
+            border: 5px solid rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 25px rgba(255, 20, 147, 0.4);
+            flex-shrink: 0;
+        }
+
+        .slideshow img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            position: absolute;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+        }
+
+        .slideshow img.active { opacity: 1; }
+
+        .message-container { 
+            flex-grow: 1; 
+            max-width: 500px; 
+            text-align: center; 
+        }
+
+        h1 { 
+            font-size: 1.8rem; 
+            margin-bottom: 15px; 
+            color: #ff85a1; 
+            text-shadow: 0 0 10px #000; 
+        }
+
+        .message-box {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            line-height: 1.6;
+            font-size: 0.95rem;
+            text-align: left;
+            white-space: pre-line;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-height: none;
+            overflow: visible;
+        }
+
+        @media (max-width: 850px) {
+            #content { flex-direction: column; gap: 20px; }
+            .slideshow { width: 220px; height: 300px; }
+            .message-box { font-size: 0.85rem; }
+        }
+
+        #typewriter::after { content: "|"; animation: blink 0.7s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <div id="envelope-container" onclick="openMessage()">
+        <div class="envelope">
+            <div class="heart-btn">🌸</div>
+        </div>
+        <p style="margin-top: 25px; letter-spacing: 2px; font-weight: bold; text-shadow: 2px 2px 4px #000;">CLICK TO OPEN, ELY</p>
+    </div>
+
+    <div id="content">
+        <div class="slideshow">
+            <img src="ely1.jpg" class="active">
+            <img src="ely2.jpg">
+            <img src="ely3.jpg">
+            <img src="ely4.jpg">
+        </div>
+
+        <div class="message-container">
+            <h1>Happy Valentine's Day, Ely! ❤️</h1>
+            <div class="message-box">
+                <p id="typewriter"></p>
+            </div>
+        </div>
+
+        <audio id="bgMusic" loop>
+            <source src="oldlove.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const music = document.getElementById('bgMusic');
+
+const rawText = `Hi ely diko alam kung na surprise ka or ewan  HAHAHAHA, soo yung sinabi ko na kung sino man yung sinend ko na ganito sana sya na talaga which ikaw yun oo nga ang bilis pero wala akong magagawa eh feelings ko to and sana makilala pa natin yung isat isa dinaman ata yan pabilisan diba, para talaga sa future, yung tadhana talaga yung gagawa sa atin aaminin ko sa pag reject ko sayo non dinamdam ko lalo yun kasi natatakot lang talaga ako pero nong nalaman ko kung ano talaga yung pag ibig napatanto ko kahit malayo man sa isat isa kung mahal naman why not diba yan yung totoong pagmamahal, mabilis man yung pangyayari, kakapalan ko na mukha ko gusto na talaga kita araw araw minumulto ka ng pag iisip ko kaya lagi kita na iistalk natakot lang talaga, pero ngayon malakas na loob ko, oo mabilis man pero yung nararamdaman ko sayo totoo na, alam ko na takot kapa mag commit sa isang tao, kaya ko pong maghintay, hihintayin po kita kahit umulan man o bumagyo pa yan basta hihintayin po kita gagawin ko hindi ako mangangako pero tutuparin ko po hehe, haggang dito nalang marami pa akong kwekwento sayo kapag ready kana po talaga, Happy Valentines po my Ely!!`;
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+let flowers = [];
+let surpriseActive = false;
+
+function openMessage() {
+    const container = document.getElementById('envelope-container');
+    container.classList.add('fade-out');
+
+    setTimeout(() => {
+        music.play().catch(()=>{});
+        container.style.display = 'none';
+
+        const content = document.getElementById('content');
+        content.style.display = 'flex';
+
+        setTimeout(() => {
+            content.style.opacity = '1';
+            surpriseActive = true;
+            startTyping();
+        }, 200);
+
+    }, 1500);
+}
+
+function startTyping() {
+    let i = 0;
+    function type() {
+        if (i < rawText.length) {
+            document.getElementById("typewriter").innerHTML += rawText.charAt(i);
+            i++;
+            setTimeout(type, 35);
+        }
+    }
+    type();
+}
+
+/* FLOWERS + FIREWORKS (UNCHANGED) */
+
+class Flower {
+    constructor() { this.reset(); this.y = Math.random() * canvas.height; }
+    reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = -20;
+        this.size = Math.random() * 5 + 3;
+        this.speed = Math.random() * 0.8 + 0.5;
+        this.angle = Math.random() * 360;
+        this.spin = Math.random() * 2 - 1;
+    }
+    update() {
+        this.y += this.speed;
+        this.x += Math.sin(this.y / 50) * 0.5;
+        this.angle += this.spin;
+        if (this.y > canvas.height) this.reset();
+    }
+    draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle * Math.PI / 180);
+        ctx.fillStyle = "rgba(255, 192, 203, 0.8)";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, this.size, this.size/2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+}
+
+function createFirework() {
+    const x = Math.random() * canvas.width;
+    const y = Math.random() * (canvas.height / 2);
+    const color = `hsl(${Math.random() * 360}, 100%, 75%)`;
+    for (let i = 0; i < 20; i++) {
+        particles.push({
+            x, y,
+            vx: Math.random() * 5 - 2.5,
+            vy: Math.random() * 5 - 2.5,
+            alpha: 1,
+            color: color
+        });
+    }
+}
+
+for (let i = 0; i < 50; i++) flowers.push(new Flower());
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    flowers.forEach(f => { f.update(); f.draw(); });
+
+    if (surpriseActive) {
+        particles.forEach((p, i) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.alpha -= 0.015;
+            ctx.fillStyle = p.color.replace(')', `, ${p.alpha})`).replace('hsl', 'hsla');
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+            ctx.fill();
+            if (p.alpha <= 0) particles.splice(i, 1);
+        });
+        if (Math.random() < 0.04) createFirework();
+    }
+
+    requestAnimationFrame(animate);
+}
+animate();
+
+let current = 0;
+const imgs = document.querySelectorAll('.slideshow img');
+setInterval(() => {
+    if(imgs.length > 0) {
+        imgs[current].classList.remove('active');
+        current = (current + 1) % imgs.length;
+        imgs[current].classList.add('active');
+    }
+}, 3000);
+
+window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+</script>
+</body>
+</html>
